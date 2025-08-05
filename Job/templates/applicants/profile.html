@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile - JobBoard{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-lg-4 mb-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    <i class="fas fa-user-circle fa-4x text-muted mb-3"></i>
+                    <h4>{{ user.get_full_name|default:user.username }}</h4>
+                    <p class="text-muted">{{ user.email }}</p>
+                    
+                    {% if applicant.resume %}
+                        <a href="{{ applicant.resume.url }}" target="_blank" class="btn btn-outline-primary btn-custom">
+                            <i class="fas fa-file-pdf me-2"></i>View Resume
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h6><i class="fas fa-chart-bar me-2"></i>Application Stats</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <h4 class="text-primary">{{ applications.count }}</h4>
+                            <small class="text-muted">Total Applications</small>
+                        </div>
+                        <div class="col-6">
+                            <h4 class="text-success">{{ applications|length }}</h4>
+                            <small class="text-muted">This Month</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5><i class="fas fa-user-edit me-2"></i>Profile Information</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">{{ form.phone.label }}</label>
+                                {{ form.phone }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">{{ form.date_of_birth.label }}</label>
+                                {{ form.date_of_birth }}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">{{ form.address.label }}</label>
+                            {{ form.address }}
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">{{ form.linkedin_profile.label }}</label>
+                                {{ form.linkedin_profile }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">{{ form.portfolio_website.label }}</label>
+                                {{ form.portfolio_website }}
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">{{ form.experience_years.label }}</label>
+                                {{ form.experience_years }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">{{ form.resume.label }}</label>
+                                {{ form.resume }}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">{{ form.skills.label }}</label>
+                            {{ form.skills }}
+                            <div class="form-text">Enter skills separated by commas</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">{{ form.education.label }}</label>
+                            {{ form.education }}
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary btn-custom">
+                            <i class="fas fa-save me-2"></i>Update Profile
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            {% if skills %}
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h6><i class="fas fa-cogs me-2"></i>My Skills</h6>
+                    </div>
+                    <div class="card-body">
+                        {% for skill in skills %}
+                            <span class="badge bg-secondary me-2 mb-2">{{ skill }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+
+            <div class="card">
+                <div class="card-header">
+                    <h6><i class="fas fa-paper-plane me-2"></i>Recent Applications</h6>
+                </div>
+                <div class="card-body">
+                    {% for application in applications|slice:":5" %}
+                        <div class="border-bottom pb-3 mb-3">
+                            <div class="row align-items-center">
+                                <div class="col-md-8">
+                                    <h6><a href="{% url 'job_detail' application.job_post.pk %}" class="text-decoration-none">
+                                        {{ application.job_post.title }}
+                                    </a></h6>
+                                    <p class="text-muted mb-1">{{ application.job_post.company.name }}</p>
+                                    <small class="text-muted">{{ application.applied_date|timesince }} ago</small>
+                                </div>
+                                <div class="col-md-4 text-md-end">
+                                    <span class="badge 
+                                        {% if application.status == 'pending' %}bg-warning
+                                        {% elif application.status == 'reviewed' %}bg-info
+                                        {% elif application.status == 'interview' %}bg-primary
+                                        {% elif application.status == 'accepted' %}bg-success
+                                        {% else %}bg-danger{% endif %}">
+                                        {{ application.get_status_display }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-paper-plane fa-2x text-muted mb-2"></i>
+                            <p class="text-muted">No applications yet. <a href="{% url 'job_list' %}">Start applying!</a></p>
+                        </div>
+                    {% endfor %}
+                    
+                    {% if applications.count > 5 %}
+                        <div class="text-center">
+                            <a href="{% url 'application_list' %}" class="btn btn-outline-primary btn-custom">
+                                <i class="fas fa-list me-2"></i>View All Applications
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

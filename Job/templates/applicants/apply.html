@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}Apply for {{ job.title }} - JobBoard{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-paper-plane me-2"></i>Apply for Position
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-info-circle me-2"></i>Job Information</h6>
+                        <p class="mb-1"><strong>Position:</strong> {{ job.title }}</p>
+                        <p class="mb-1"><strong>Company:</strong> {{ job.company.name }}</p>
+                        <p class="mb-0"><strong>Location:</strong> {{ job.location }}</p>
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label">{{ form.cover_letter.label }}</label>
+                            {{ form.cover_letter }}
+                            <div class="form-text">Write a compelling cover letter explaining why you're perfect for this role.</div>
+                        </div>
+                        
+                        <div class="alert alert-warning">
+                            <h6><i class="fas fa-exclamation-triangle me-2"></i>Before You Apply</h6>
+                            <p class="mb-0">Make sure your profile is complete and your resume is up to date. 
+                            <a href="{% url 'applicant_profile' %}">Update Profile</a></p>
+                        </div>
+                        
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-success btn-custom">
+                                <i class="fas fa-paper-plane me-2"></i>Submit Application
+                            </button>
+                            <a href="{% url 'job_detail' job.pk %}" class="btn btn-secondary btn-custom">
+                                <i class="fas fa-arrow-left me-2"></i>Back to Job
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
